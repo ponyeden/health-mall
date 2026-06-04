@@ -1,0 +1,228 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum ProductType {
+  milk
+  ig
+}
+
+enum UserRole {
+  consumer
+  experience_officer
+  community_partner
+}
+
+enum OrderStatus {
+  pending_pay
+  paid
+  routing
+  shipped
+  received
+  completed
+  cancelled
+  refunded
+}
+
+enum FulfillChannel {
+  hq_express
+  store_pickup
+  store_same_city
+  local_express
+}
+
+enum CommissionStatus {
+  frozen
+  unfrozen
+  paid
+  cancelled
+}
+
+enum CommissionKind {
+  round1_reward
+  fixed_reward
+  community_fee
+  region_subsidy
+}
+
+enum PartnerApplicationStatus {
+  pending
+  approved
+  rejected
+}
+
+model StoreProvider {
+  id           String   @id @default(cuid())
+  name         String
+  regionCode   String   @unique
+  regionName   String
+  address      String?
+  microStock   Int      @default(30)
+  stockAlert   Int      @default(5)
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  users        User[]   @relation("LockedStore")
+  orders       Order[]  @relation("OrderProvider")
+}
+
+model User {
+  id            String        @id @default(cuid())
+  openid        String        @unique
+  phone         String?
+  nickname      String?
+  role          UserRole      @default(consumer)
+  shareCode     String        @unique
+  inviterId     String?
+  inviter       User?         @relation("Invites", fields: [inviterId], references: [id])
+  invitees      User[]        @relation("Invites")
+  lockedStoreId String?
+  lockedStore   StoreProvider? @relation("LockedStore", fields: [lockedStoreId], references: [id])
+  deviceInfo    String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  orders        Order[]
+  commissions   Commission[]  @relation("CommissionOwner")
+  invitedOrders Order[]       @relation("OrderInviter")
+  communities   Community[]   @relation("PartnerCommunities")
+  partnerApp    PartnerApplication?
+}
+
+model Product {
+  id          String      @id @default(cuid())
+  type        ProductType @unique
+  title       String
+  price       Decimal     @db.Decimal(10, 2)
+  cost        Decimal     @db.Decimal(10, 2)
+  imageUrl    String?
+  description String?     @db.Text
+  active      Boolean     @default(true)
+}
+
+model Order {
+  id              String          @id @default(cuid())
+  orderNo         String          @unique
+  userId          String
+  user            User            @relation(fields: [userId], references: [id])
+  productType     ProductType
+  amount          Decimal         @db.Decimal(10, 2)
+  status          OrderStatus     @default(pending_pay)
+  inviterId       String?
+  inviter         User?           @relation("OrderInviter", fields: [inviterId], references: [id])
+  receiverName    String?
+  receiverPhone   String
+  receiverAddress String
+  regionCode      String?
+  fulfillChannel  FulfillChannel?
+  providerId      String?
+  provider        StoreProvider?  @relation("OrderProvider", fields: [providerId], references: [id])
+  pickupCode      String?         @unique
+  expressNo       String?
+  round1Invalid   Boolean         @default(false)
+  paidAt          DateTime?
+  shippedAt       DateTime?
+  receivedAt      DateTime?
+  verifiedAt      DateTime?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  commissions     Commission[]
+  payNotify       PayNotify?
+}
+
+model PayNotify {
+  id            String   @id @default(cuid())
+  orderId       String   @unique
+  order         Order    @relation(fields: [orderId], references: [id])
+  transactionId String   @unique
+  rawPayload    String?  @db.Text
+  createdAt     DateTime @default(now())
+}
+
+model Commission {
+  id          String           @id @default(cuid())
+  orderId     String
+  order       Order            @relation(fields: [orderId], references: [id])
+  userId      String
+  user        User             @relation("CommissionOwner", fields: [userId], references: [id])
+  productType ProductType
+  kind        CommissionKind
+  amount      Decimal          @db.Decimal(10, 2)
+  status      CommissionStatus @default(frozen)
+  roundSeq    Int?
+  unfrozenAt  DateTime?
+  paidAt      DateTime?
+  note        String?
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  @@index([userId, status])
+  @@index([orderId])
+}
+
+model InviterRoundProgress {
+  id          String      @id @default(cuid())
+  inviterId   String
+  productType ProductType
+  round1Count Int         @default(0)
+  round1Done  Boolean     @default(false)
+  updatedAt   DateTime    @updatedAt
+
+  @@unique([inviterId, productType])
+}
+
+model Community {
+  id         String   @id @default(cuid())
+  partnerId  String
+  partner    User     @relation("PartnerCommunities", fields: [partnerId], references: [id])
+  name       String
+  memberCount Int     @default(0)
+  active     Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  members    CommunityMember[]
+}
+
+model CommunityMember {
+  id          String    @id @default(cuid())
+  communityId String
+  community   Community @relation(fields: [communityId], references: [id])
+  userId      String
+  joinedAt    DateTime  @default(now())
+
+  @@unique([communityId, userId])
+}
+
+model PartnerApplication {
+  id              String                   @id @default(cuid())
+  userId          String                   @unique
+  user            User                     @relation(fields: [userId], references: [id])
+  status          PartnerApplicationStatus @default(pending)
+  wecomScreenshot String?
+  agreementSigned Boolean                  @default(false)
+  reviewedAt      DateTime?
+  createdAt       DateTime                 @default(now())
+}
+
+model MonthlyPerformance {
+  id           String   @id @default(cuid())
+  userId       String
+  yearMonth    String
+  totalSales   Decimal  @db.Decimal(12, 2)
+  tierPercent  Decimal  @db.Decimal(5, 4)
+  bonusAmount  Decimal  @db.Decimal(10, 2)
+  settled      Boolean  @default(false)
+  createdAt    DateTime @default(now())
+
+  @@unique([userId, yearMonth])
+}
+
+model EmptyCanRedemption {
+  id        String   @id @default(cuid())
+  orderId   String   @unique
+  userId    String
+  amount    Decimal  @db.Decimal(10, 2) @default(10)
+  redeemedAt DateTime @default(now())
+}

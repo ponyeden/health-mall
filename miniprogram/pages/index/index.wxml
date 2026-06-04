@@ -1,0 +1,14 @@
+<view class="banner">健康中国 · 全家守护计划</view>
+<view class="sub">固安孝当先 · 品牌健康体验官</view>
+<view class="grid">
+  <block wx:for="{{products}}" wx:key="id">
+    <view class="card" bindtap="goProduct" data-type="{{item.type}}">
+      <text class="title">{{item.title}}</text>
+      <text class="price">¥{{item.price}}</text>
+    </view>
+  </block>
+</view>
+<view class="links">
+  <button bindtap="goOfficer">体验官中心</button>
+  <button bindtap="goOrders">我的订单</button>
+</view>

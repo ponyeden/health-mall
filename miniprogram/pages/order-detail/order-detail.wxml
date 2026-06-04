@@ -1,0 +1,8 @@
+<view wx:if="{{order}}" class="wrap">
+  <text>单号：{{order.orderNo}}</text>
+  <text>状态：{{order.status}}</text>
+  <text wx:if="{{order.pickupCode}}">提货码：{{order.pickupCode}}</text>
+  <text>履约：{{order.fulfillChannel}}</text>
+  <button wx:if="{{order.status==='shipped' || order.status==='paid'}}" bindtap="receive">确认收货</button>
+  <button bindtap="redeemCan">空罐回购登记（固安）</button>
+</view>

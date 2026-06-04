@@ -1,0 +1,6 @@
+<view wx:if="{{product}}" class="wrap">
+  <text class="title">{{product.title}}</text>
+  <text class="price">¥{{product.price}}</text>
+  <text class="desc">{{product.description}}</text>
+  <button type="primary" bindtap="buy">立即购买升级体验官</button>
+</view>

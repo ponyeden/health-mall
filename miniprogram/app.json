@@ -1,0 +1,18 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/product/product",
+    "pages/checkout/checkout",
+    "pages/orders/orders",
+    "pages/order-detail/order-detail",
+    "pages/officer/officer",
+    "pages/admin/admin"
+  ],
+  "window": {
+    "navigationBarTitleText": "全家健康守护",
+    "navigationBarBackgroundColor": "#1a7f4e",
+    "navigationBarTextStyle": "white"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

@@ -1,0 +1,7 @@
+<view class="form">
+  <input placeholder="收货人" data-field="receiverName" bindinput="onInput" />
+  <input placeholder="手机号" data-field="receiverPhone" bindinput="onInput" />
+  <textarea placeholder="地址（固安县可到店自提）" data-field="receiverAddress" bindinput="onInput" />
+  <label><switch bindchange="togglePickup" /> 到店自提（固安）</label>
+  <button type="primary" bindtap="submit">提交并支付（内测模拟）</button>
+</view>

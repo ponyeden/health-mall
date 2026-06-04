@@ -1,0 +1,6 @@
+<input password placeholder="管理密码" bindinput="onInput" />
+<button bindtap="loadOrders">加载订单</button>
+<view wx:for="{{orders}}" wx:key="id" class="row">
+  <text>{{item.orderNo}} {{item.status}}</text>
+  <button size="mini" bindtap="ship" data-id="{{id}}">发货</button>
+</view>

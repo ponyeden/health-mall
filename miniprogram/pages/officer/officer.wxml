@@ -1,0 +1,14 @@
+<view wx:if="{{profile}}" class="wrap">
+  <text>身份：{{profile.role}}</text>
+  <text>分享码：{{profile.shareCode}}</text>
+  <text>待解冻：¥{{profile.frozenAmount}}</text>
+  <text>可提现：¥{{profile.withdrawableAmount}}</text>
+  <block wx:for="{{profile.roundProgress}}" wx:key="productType">
+    <text>{{item.productType}} 首轮 {{item.round1Count}}/{{item.target}}</text>
+  </block>
+  <button open-type="share">分享海报链接</button>
+  <button bindtap="applyPartner">申请社群合伙人</button>
+</view>
+<view class="list">
+  <text wx:for="{{commissions}}" wx:key="id">+{{item.amount}} {{item.kind}} {{item.status}}</text>
+</view>

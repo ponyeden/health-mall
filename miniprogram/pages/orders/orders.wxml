@@ -1,0 +1,4 @@
+<view wx:for="{{orders}}" wx:key="id" class="item" bindtap="detail" data-id="{{item.id}}">
+  <text>{{item.orderNo}} · {{item.productType}}</text>
+  <text>¥{{item.amount}} · {{item.status}}</text>
+</view>

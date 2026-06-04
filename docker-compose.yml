@@ -1,0 +1,18 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: health-mall-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: health_mall
+      MYSQL_USER: health
+      MYSQL_PASSWORD: health123
+    ports:
+      - "3307:3306"
+    volumes:
+      - health_mall_mysql:/var/lib/mysql
+    command: --default-authentication-plugin=mysql_native_password --character-set-server=utf8mb4
+
+volumes:
+  health_mall_mysql:
